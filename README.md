@@ -46,6 +46,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ---
 
-Created by Daniel Goodwyn — [danielgoodwyn.com/journal](https://danielgoodwyn.com/journal) · [Repository](https://github.com/DanielGoodwyn/journal) · [Live sample](https://danielgoodwyn.com/journal) · [Contact](https://danielgoodwyn.com/contact)
+Created by Daniel Goodwyn — [danielgoodwyn.com/journal](https://danielgoodwyn.com/journal) · [Repository](https://github.com/DanielGoodwyn/journal) · [Live sample](https://danielgoodwyn.com/journal) · [Contact](https://danielgoodwyn.com/contact/)
 
 Credit is welcome but optional. If you share or build on this journal, linking back to [danielgoodwyn.com/journal](https://danielgoodwyn.com/journal) or the repository above is appreciated — it helps others find the original and keep up with improvements — but it is not a condition of using it.
