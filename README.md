@@ -34,7 +34,7 @@ The five-day story (a used bird guide, a community garden plot, and a heron) and
 
 ## License
 
-MIT License — anyone may do anything with this journal: use it, copy it, modify it, merge it, publish it, distribute it, sublicense it, and/or sell copies of it, for personal or commercial purposes. Credit is appreciated but not required beyond the MIT notice below; you are free not to credit the author. If you do credit it, a link to [danielgoodwyn.com](https://danielgoodwyn.com) and/or this repository ([github.com/DanielGoodwyn/journal](https://github.com/DanielGoodwyn/journal)) is preferred, so that anyone who finds your copy can also find the original and any improvements made to it since.
+MIT License — anyone may do anything with this journal: use it, copy it, modify it, merge it, publish it, distribute it, sublicense it, and/or sell copies of it, for personal or commercial purposes. Credit is appreciated but not required beyond the MIT notice below; you are free not to credit the author. If you do credit it, a link to [danielgoodwyn.com/journal](https://danielgoodwyn.com/journal) and/or this repository ([github.com/DanielGoodwyn/journal](https://github.com/DanielGoodwyn/journal)) is preferred, so that anyone who finds your copy can also find the original and any improvements made to it since.
 
 Copyright (c) 2026 Daniel Goodwyn
 
@@ -46,6 +46,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ---
 
-Created by Daniel Goodwyn — [danielgoodwyn.com](https://danielgoodwyn.com) · [Repository](https://github.com/DanielGoodwyn/journal) · [Live sample](https://danielgoodwyn.com/journal)
+Created by Daniel Goodwyn — [danielgoodwyn.com/journal](https://danielgoodwyn.com/journal) · [Repository](https://github.com/DanielGoodwyn/journal) · [Live sample](https://danielgoodwyn.com/journal) · [Contact](https://danielgoodwyn.com/contact)
 
-Credit is welcome but optional. If you share or build on this journal, linking back to the website or repository above is appreciated — it helps others find the original and keep up with improvements — but it is not a condition of using it.
+Credit is welcome but optional. If you share or build on this journal, linking back to [danielgoodwyn.com/journal](https://danielgoodwyn.com/journal) or the repository above is appreciated — it helps others find the original and keep up with improvements — but it is not a condition of using it.
