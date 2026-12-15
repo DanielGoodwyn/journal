@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Journal Timeline</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📓</text></svg>">
 <style>
@@ -2032,6 +2032,120 @@ function toggleMilestones() {
     a:focus-visible, button:focus-visible {
       outline: 2px solid var(--gold-bright); outline-offset: 2px;
     }
+  }
+</style>
+
+
+
+
+
+<style>
+  /* files-fixed-bottom-nav v1 */
+  /* iOS Files/QuickLook: sticky inside the 100dvh container does not
+     stick there; fixed does (theme/search buttons proved it).
+     Bottom stack is fixed, centered at container width. */
+  .container { height: 100vh; height: 100svh; height: 100dvh; }
+  .nav-wrap, .milestone-toggle, .people-sort-bar,
+  #timeline-view > .timeline-nav, #map-view > .timeline-nav,
+  #messages-view > .timeline-nav, #phone-view > .timeline-nav,
+  #gallery-view > .timeline-nav, #people-view > .timeline-nav,
+  #timeline-view .view-toggle, #map-view .view-toggle,
+  #messages-view .view-toggle, #phone-view .view-toggle,
+  #gallery-view .view-toggle, #people-view .view-toggle {
+    position: fixed !important;
+    left: 50%; right: auto;
+    transform: translateX(-50%);
+    width: min(100%, 680px);
+    margin-left: 0 !important; margin-right: 0 !important;
+  }
+  .nav-wrap, #timeline-view > .timeline-nav, #map-view > .timeline-nav,
+  #messages-view > .timeline-nav, #phone-view > .timeline-nav,
+  #gallery-view > .timeline-nav, #people-view > .timeline-nav {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .milestone-toggle, .people-sort-bar {
+    bottom: calc(64px + 46px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .nav-wrap.nav-wrap-upper {
+    bottom: calc(64px + 46px + 46px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #timeline-view > #milestone-nav {
+    bottom: calc(64px + 46px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #timeline-view .view-toggle, #map-view .view-toggle,
+  #messages-view .view-toggle, #phone-view .view-toggle,
+  #gallery-view .view-toggle, #people-view .view-toggle {
+    bottom: 0 !important;
+    padding-left: 1rem; padding-right: 1rem;
+  }
+  /* Pills stay static inside their fixed wrap, clipped between the
+     end buttons exactly as before. */
+  .nav-wrap > .timeline-nav, .nav-wrap > #toc-nav {
+    position: static !important; transform: none; width: auto;
+  }
+  /* Last content rests above the fixed stack, never under it. */
+  #timeline-view, #people-view {
+    padding-bottom: calc(64px + 46px + 46px + 16px + env(safe-area-inset-bottom, 0px));
+  }
+  #map-view, #messages-view, #phone-view, #gallery-view {
+    padding-bottom: calc(64px + 46px + 16px + env(safe-area-inset-bottom, 0px));
+  }
+  @media screen and (min-width: 768px) {
+    .nav-wrap, .milestone-toggle, .people-sort-bar,
+    #timeline-view > .timeline-nav, #map-view > .timeline-nav,
+    #messages-view > .timeline-nav, #phone-view > .timeline-nav,
+    #gallery-view > .timeline-nav, #people-view > .timeline-nav,
+    #timeline-view .view-toggle, #map-view .view-toggle,
+    #messages-view .view-toggle, #phone-view .view-toggle,
+    #gallery-view .view-toggle, #people-view .view-toggle {
+      width: min(100%, 920px);
+    }
+    #timeline-view .view-toggle, #map-view .view-toggle,
+    #messages-view .view-toggle, #phone-view .view-toggle,
+    #gallery-view .view-toggle, #people-view .view-toggle {
+      padding-left: 1.5rem; padding-right: 1.5rem;
+    }
+    .milestone-toggle, .people-sort-bar { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+  @media screen and (min-width: 1100px) {
+    .nav-wrap, .milestone-toggle, .people-sort-bar,
+    #timeline-view > .timeline-nav, #map-view > .timeline-nav,
+    #messages-view > .timeline-nav, #phone-view > .timeline-nav,
+    #gallery-view > .timeline-nav, #people-view > .timeline-nav,
+    #timeline-view .view-toggle, #map-view .view-toggle,
+    #messages-view .view-toggle, #phone-view .view-toggle,
+    #gallery-view .view-toggle, #people-view .view-toggle {
+      width: min(100%, 1180px);
+    }
+    #timeline-view .view-toggle, #map-view .view-toggle,
+    #messages-view .view-toggle, #phone-view .view-toggle,
+    #gallery-view .view-toggle, #people-view .view-toggle {
+      padding-left: 2.5rem; padding-right: 2.5rem;
+    }
+    .milestone-toggle, .people-sort-bar { padding-left: 2.5rem; padding-right: 2.5rem; }
+  }
+  @media screen and (min-width: 1500px) {
+    .nav-wrap, .milestone-toggle, .people-sort-bar,
+    #timeline-view > .timeline-nav, #map-view > .timeline-nav,
+    #messages-view > .timeline-nav, #phone-view > .timeline-nav,
+    #gallery-view > .timeline-nav, #people-view > .timeline-nav,
+    #timeline-view .view-toggle, #map-view .view-toggle,
+    #messages-view .view-toggle, #phone-view .view-toggle,
+    #gallery-view .view-toggle, #people-view .view-toggle {
+      width: min(100%, 1360px);
+    }
+    #timeline-view .view-toggle, #map-view .view-toggle,
+    #messages-view .view-toggle, #phone-view .view-toggle,
+    #gallery-view .view-toggle, #people-view .view-toggle {
+      padding-left: 3rem; padding-right: 3rem;
+    }
+    .milestone-toggle, .people-sort-bar { padding-left: 3rem; padding-right: 3rem; }
+  }
+  @media print {
+    .nav-wrap, .milestone-toggle, .people-sort-bar,
+    #timeline-view .view-toggle, #map-view .view-toggle,
+    #messages-view .view-toggle, #phone-view .view-toggle,
+    #gallery-view .view-toggle, #people-view .view-toggle { display: none !important; }
   }
 </style>
 </head>
