@@ -714,12 +714,15 @@
   .nav-wrap:has(> #toc-nav[style*="display: none"]), .nav-wrap:has(> #milestone-nav[style*="display:none"]), .nav-wrap:has(> #milestone-nav[style*="display: none"]) { display: none; }
   .nav-wrap.nav-wrap-upper { bottom: calc(64px + 46px + 46px + env(safe-area-inset-bottom, 0px)); }
   .nav-wrap > .timeline-nav, .nav-wrap > #toc-nav { position: static !important; margin: 0 !important;
-    order: 2; flex: 1 1 auto; min-width: 0;
+    /* Explicit width: row minus both end-button footprints (46px each).
+       flex:1 let the huge padding-right spacer set a ~full-row minimum
+       width and push the right button off-screen. */
+    order: 2; flex: 0 0 auto; width: calc(100% - 92px); min-width: 0; max-width: calc(100% - 92px);
     height: 46px; box-sizing: border-box; padding: 6px 2px !important;
     padding-right: calc(100% - 32px) !important; overflow-y: hidden; background: var(--bg); }
   
   .nav-wrap > .timeline-nav.map-nav { padding-left: calc(50% - 60px) !important; }
-  .nav-end-btn { position: static; flex: 0 0 auto; background: var(--bg);
+  .nav-end-btn { position: static; flex: 0 0 auto; box-sizing: border-box; background: var(--bg);
     border: 1px solid var(--gold); border-radius: 999px; width: 36px; height: 36px; min-width: 36px;
     padding: 0; margin: 0 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     vertical-align: middle; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
