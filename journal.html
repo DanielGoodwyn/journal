@@ -705,21 +705,26 @@
   .timeline-nav { display: flex; align-items: center; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-right: 16px; scrollbar-width: none; }
   .timeline-nav::-webkit-scrollbar { display: none; }
   .timeline-nav > a, #toc-nav > a { flex: 0 0 auto; }
+  /* Bottom nav: [beginning button][scrolling pills][end button] flex row.
+     The pill scroller is clipped between the buttons, so pills never
+     slide behind them or peek into their hit areas. */
   .nav-wrap { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 1100;
-    background: var(--bg); margin: 0 -1rem; height: 46px; }
+    background: var(--bg); margin: 0 -1rem; height: 46px;
+    display: flex; align-items: center; }
   .nav-wrap:has(> #toc-nav[style*="display: none"]), .nav-wrap:has(> #milestone-nav[style*="display:none"]), .nav-wrap:has(> #milestone-nav[style*="display: none"]) { display: none; }
   .nav-wrap.nav-wrap-upper { bottom: calc(64px + 46px + 46px + env(safe-area-inset-bottom, 0px)); }
   .nav-wrap > .timeline-nav, .nav-wrap > #toc-nav { position: static !important; margin: 0 !important;
-    height: 46px; box-sizing: border-box; padding: 6px 48px !important;
+    order: 2; flex: 1 1 auto; min-width: 0;
+    height: 46px; box-sizing: border-box; padding: 6px 2px !important;
     padding-right: calc(100% - 32px) !important; overflow-y: hidden; background: var(--bg); }
   
   .nav-wrap > .timeline-nav.map-nav { padding-left: calc(50% - 60px) !important; }
-  .nav-end-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; background: var(--bg);
+  .nav-end-btn { position: static; flex: 0 0 auto; background: var(--bg);
     border: 1px solid var(--gold); border-radius: 999px; width: 36px; height: 36px; min-width: 36px;
     padding: 0; margin: 0 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     vertical-align: middle; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .nav-end-btn.nav-end-left { left: 6px; margin: 0; }
-  .nav-end-btn.nav-end-right { right: 6px; margin: 0; }
+  .nav-end-btn.nav-end-left { order: 1; margin: 0 4px 0 6px; }
+  .nav-end-btn.nav-end-right { order: 3; margin: 0 6px 0 4px; }
   
   .nav-end-icon { display: inline-flex; align-items: center; gap: 2px; pointer-events: none; }
   .nav-end-icon .bar { width: 3px; height: 14px; background: var(--gold-bright); border-radius: 1px; }
