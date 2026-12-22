@@ -1825,9 +1825,11 @@ function personJump(id){var el=document.getElementById(id);if(el){var pv=documen
 function journalScrollToEl(el){
   if(!el)return;
   var c=document.querySelector('.container');
+  var offset=66;
+  try{var sm=parseFloat(window.getComputedStyle(el).scrollMarginTop);if(sm>0)offset=sm;}catch(e){}
   function go(){
     if(c&&c.scrollHeight>c.clientHeight+2){
-      var y=el.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-8;
+      var y=el.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-offset;
       if(y<0)y=0;
       try{c.scrollTo({top:y,behavior:'smooth'});}catch(e){c.scrollTop=y;}
     }else if(el.scrollIntoView){el.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -1837,7 +1839,7 @@ function journalScrollToEl(el){
   setTimeout(function(){
     var r=el.getBoundingClientRect();
     var top=c?c.getBoundingClientRect().top:0;
-    if(Math.abs(r.top-top-8)>60)go();
+    if(Math.abs(r.top-top-offset)>60)go();
     el.classList.remove('search-flash');void el.offsetWidth;el.classList.add('search-flash');
     setTimeout(function(){el.classList.remove('search-flash');},2300);
   },400);
@@ -4143,5 +4145,25 @@ PEOPLE.forEach(function(p){
   }
 })();
 </script>
+
+<style>
+/* anchor-scroll-offset v1: keep jump targets below the top bars.
+   Fixed theme/search buttons end at 54px; Messages contact+filters
+   and Gallery controls end at 97px; Phone contact bar at 58px. */
+.container { scroll-padding-top: calc(66px + env(safe-area-inset-top, 0px)); }
+.entry[id], .day-header[id], .call-row[id], .msg-row[id], .msg-day[id],
+.gallery-date[id], #people-list .entry[id], #timeline-view[id],
+#map-view[id], #messages-view[id], #phone-view[id], #gallery-view[id],
+#people-view[id] {
+  scroll-margin-top: calc(66px + env(safe-area-inset-top, 0px));
+}
+#messages-view .day-header[id], #messages-view .msg-row[id],
+#messages-view .msg-day[id], .gallery-item[id], .gallery-date[id] {
+  scroll-margin-top: calc(109px + env(safe-area-inset-top, 0px));
+}
+#phone-view .call-row[id], #phone-view .day-header[id] {
+  scroll-margin-top: calc(70px + env(safe-area-inset-top, 0px));
+}
+</style>
 </body>
 </html>
