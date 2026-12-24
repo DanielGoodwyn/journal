@@ -1786,7 +1786,7 @@ function initJournalMap() {
       iconAnchor: [9, 9]
     });
     JOURNAL_SPOTS.forEach(function(sp) {
-      var mk = L.marker([sp.lat, sp.lng], { icon: pinIcon }).addTo(_journalMap);
+      var mk = L.marker([sp.lat, sp.lng], { icon: pinIcon, title: sp.title, alt: sp.title, keyboard: true }).addTo(_journalMap);
       var links = sp.entries.map(function(eid) {
         var en = document.getElementById(eid);
         var label = en ? (en.querySelector('.date').textContent + ' \u2014 ' + en.querySelector('h2').textContent) : eid;
@@ -1795,7 +1795,15 @@ function initJournalMap() {
         if (w) link += '<br><span style="font-size:0.9em; color:var(--muted);">' + w.textContent + '</span>';
         return link;
       }).join('<br>');
-      mk.bindPopup('<div style="font-size:0.8em;color:#888;">' + sp.date + '</div><b>' + sp.title + '</b><br>' + sp.desc + '<br><br>' + links);
+      mk.bindPopup('<div class="map-place map-popup-place" data-spot-id="' + sp.id + '"><button type="button" class="tts-btn map-tts-btn" aria-label="Read this place aloud: ' + sp.title.replace(/"/g, '&quot;') + '" title="Read aloud" onclick="event.stopPropagation();if(window.journalTTSPlaySpot)window.journalTTSPlaySpot(\'' + sp.id + '\');return false;">🔊</button><div class="map-place-date">' + sp.date + '</div><h3>' + sp.title + '</h3><p>' + sp.desc + '</p><div class="map-place-links">' + links + '</div></div>', { maxWidth: 300, autoPan: true, autoPanPadding: [28, 28] });
+      if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        var closeTimer = null;
+        mk.on('mouseover', function() { clearTimeout(closeTimer); mk.openPopup(); });
+        mk.on('mouseout', function() { closeTimer = setTimeout(function() { if (!document.querySelector('.leaflet-popup:hover')) mk.closePopup(); }, 400); });
+        mk.on('popupopen', function(e) { var el = e.popup.getElement(); if (!el) return;
+          el.addEventListener('mouseenter', function() { clearTimeout(closeTimer); });
+          el.addEventListener('mouseleave', function() { closeTimer = setTimeout(function() { mk.closePopup(); }, 250); }); });
+      }
       _journalMarkers[sp.id] = mk;
       latlngs.push([sp.lat, sp.lng]);
     });
@@ -3611,7 +3619,7 @@ function toggleMilestones() {
 
     const latlngs = [];
     spots.forEach((s) => {
-      const marker = L.marker([s.lat, s.lng]).addTo(map);
+      const marker = L.marker([s.lat, s.lng], { title: s.title, alt: s.title, keyboard: true }).addTo(map);
       const entryLinks = s.entries.map(eid => {
         const el = document.getElementById(eid);
         const label = el ? el.querySelector('.date').textContent + ' — ' + el.querySelector('h2').textContent : eid;
@@ -3620,7 +3628,15 @@ function toggleMilestones() {
         if (w) link += `<br><span style="font-size:0.9em; color:var(--muted);">${w.textContent}</span>`;
         return link;
       }).join('<br>');
-      marker.bindPopup(`<div class="pop-date">${s.date}</div><b>${s.title}</b><br>${s.desc}<br><br>${entryLinks}`);
+      marker.bindPopup(`<div class="map-place map-popup-place" data-spot-id="${s.id}"><button type="button" class="tts-btn map-tts-btn" aria-label="Read this place aloud: ${s.title.replace(/"/g, '&quot;')}" title="Read aloud" onclick="event.stopPropagation();if(window.journalTTSPlaySpot)window.journalTTSPlaySpot('${s.id}');return false;">🔊</button><div class="map-place-date">${s.date}</div><h3>${s.title}</h3><p>${s.desc}</p><div class="map-place-links">${entryLinks}</div></div>`, { maxWidth: 300, autoPan: true, autoPanPadding: [28, 28] });
+      if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let closeTimer = null;
+        marker.on('mouseover', () => { clearTimeout(closeTimer); marker.openPopup(); });
+        marker.on('mouseout', () => { closeTimer = setTimeout(() => { if (!document.querySelector('.leaflet-popup:hover')) marker.closePopup(); }, 400); });
+        marker.on('popupopen', (e) => { const el = e.popup.getElement(); if (!el) return;
+          el.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+          el.addEventListener('mouseleave', () => { closeTimer = setTimeout(() => marker.closePopup(), 250); }); });
+      }
       markers[s.id] = marker;
       latlngs.push([s.lat, s.lng]);
     });
@@ -4177,12 +4193,15 @@ PEOPLE.forEach(function(p){
 .tts-btn:focus-visible,#tts-player button:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
 #gallery-items.thumbs .tts-btn{display:none}
 .tts-current{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
-#map-places{margin:1rem 0 1.5rem}
-#map-places h2{font-size:1.15rem}
-.map-place{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin:0 0 .8rem;line-height:1.5}
+.map-place{position:relative;line-height:1.5;padding-right:2.6rem}
 .map-place .map-place-date{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em}
 .map-place h3{margin:.15rem 0 .3rem;font-size:1rem}
 .map-place p{margin:0}
+.map-place .map-place-links{margin-top:.6rem}
+.map-place .tts-btn{opacity:1;pointer-events:auto}
+.leaflet-popup-content .map-place{font:inherit}
+.leaflet-popup-content-wrapper{background:var(--surface);color:var(--text)}
+.leaflet-popup-tip{background:var(--surface)}
 #tts-player{position:fixed;left:50%;transform:translateX(-50%);top:calc(4.2rem + env(safe-area-inset-top,0px));z-index:3000;display:none;align-items:center;gap:.45rem;width:min(680px,calc(100vw - 1rem));box-sizing:border-box;padding:.55rem .65rem;border:1px solid var(--gold);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(7rem + env(safe-area-inset-top,0px))}
 @media (max-width:560px){body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(9.5rem + env(safe-area-inset-top,0px))}}
@@ -4212,7 +4231,7 @@ var SEL=[
  ['phone','#phone-view .call-row'],
  ['gallery','#gallery-view .gallery-item'],
  ['people','#people-list .entry'],
- ['map','#map-view .map-place']
+ ['map','.map-place']
 ];
 var RATES=[0.75,1,1.25,1.5,2,3,4];
 function loadRate(){try{var r=parseFloat(window.localStorage&&localStorage.getItem('journal-tts-rate'));return RATES.indexOf(r)>=0?r:1;}catch(e){return 1;}}
@@ -4291,7 +4310,7 @@ function chunksFor(text){
  if(cur)out.push(cur);return out.filter(Boolean);
 }
 function viewOf(el){for(var i=0;i<SEL.length;i++)if(el.matches(SEL[i][1]))return SEL[i][0];return null;}
-function listFor(view){var s=SEL.filter(function(x){return x[0]===view;})[0];return s?Array.prototype.slice.call(document.querySelectorAll(s[1])).filter(function(el){return textFor(el);;}) :[];}
+function listFor(view){if(view==='map')return mapPlaces();var s=SEL.filter(function(x){return x[0]===view;})[0];return s?Array.prototype.slice.call(document.querySelectorAll(s[1])).filter(function(el){return textFor(el);;}) :[];}
 function player(){return document.getElementById('tts-player');}
 function currentChar(){var n=state.baseOffset;for(var i=0;i<state.chunk&&i<state.chunks.length;i++)n+=state.chunks[i].length+1;return Math.min(n+state.boundaryChar,state.fullText.length);}
 function updateProgress(){var seek=document.getElementById('tts-seek'),lab=document.getElementById('tts-progress');if(!seek||!lab)return;var total=state.fullText.length||1;var pct=Math.round(100*currentChar()/total);if(!state.seeking)seek.value=Math.round(1000*currentChar()/total);lab.textContent='~'+pct+'%';seek.setAttribute('aria-valuetext','Approximately '+pct+' percent through this entry');}
@@ -4311,6 +4330,7 @@ function updatePlayer(){
  document.getElementById('tts-title').textContent=el?('Reading: '+titleFor(el)):'';
  document.querySelectorAll('.tts-current').forEach(function(n){if(n!==el)n.classList.remove('tts-current');});
  if(el)el.classList.add('tts-current');
+ if(el&&el.dataset&&el.dataset.spotId){var pop=document.querySelector('.leaflet-popup .map-place[data-spot-id="'+el.dataset.spotId+'"]');if(pop)pop.classList.add('tts-current');}
  updateProgress();
 }
 function stop(){
@@ -4333,7 +4353,8 @@ function startAt(index,scroll){
  state.gen++;var gen=state.gen;state.index=index;state.playing=true;state.paused=false;
  state.fullText=textFor(el);state.baseOffset=0;state.boundaryChar=0;state.chunks=chunksFor(state.fullText);state.chunk=0;
  speechSynthesis.cancel();updatePlayer();
- if(scroll){if(window.journalScrollToEl)journalScrollToEl(el);else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+ if(scroll&&el.dataset&&el.dataset.spotId&&window.journalGoToMap){window.journalGoToMap(el.dataset.spotId);}
+ else if(scroll){if(window.journalScrollToEl)journalScrollToEl(el);else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
  setTimeout(function(){speakChunk(gen);},30);
 }
 function advance(gen){
@@ -4343,18 +4364,25 @@ function advance(gen){
 }
 function play(el){
  var view=viewOf(el);state.view=view;state.list=listFor(view);
- var idx=state.list.indexOf(el);if(idx<0){state.list=[el];idx=0;}
+ var idx=state.list.indexOf(el);
+ if(idx<0&&el.dataset&&el.dataset.spotId){for(var i=0;i<state.list.length;i++)if(state.list[i].dataset.spotId===el.dataset.spotId){idx=i;break;}}
+ if(idx<0){state.list=[el];idx=0;}
  startAt(idx,false);
 }
-function buildMapPlaces(){
- var view=document.getElementById('map-view');if(!view||document.getElementById('map-places'))return;
+function playSpot(id){
+ var list=mapPlaces();
+ for(var i=0;i<list.length;i++)if(list[i].dataset.spotId===id){state.view='map';state.list=list;startAt(i,false);return;}
+}
+window.journalTTSPlaySpot=playSpot;
+var _mapPlacesCache=null,_mapPlacesKey='';
+function mapPlaces(){
  var spots=(window.journalSpots||[]).slice(),seen={},uniq=[];
  spots.forEach(function(sp){if(sp&&sp.id&&!seen[sp.id]){seen[sp.id]=1;uniq.push(sp);}});
- if(!uniq.length)return;
- var box=document.createElement('div');box.id='map-places';
- var h=document.createElement('h2');h.textContent='Places';box.appendChild(h);
- uniq.forEach(function(sp){
-   var d=document.createElement('div');d.className='map-place';d.id='tts-'+sp.id;
+ var key=uniq.map(function(sp){return sp.id;}).join(',');
+ if(_mapPlacesCache&&_mapPlacesKey===key)return _mapPlacesCache;
+ _mapPlacesKey=key;
+ _mapPlacesCache=uniq.map(function(sp){
+   var d=document.createElement('div');d.className='map-place';d.dataset.spotId=sp.id;
    var date=document.createElement('div');date.className='map-place-date';date.textContent=sp.date||'';
    var title=document.createElement('h3');title.textContent=sp.title||'Place';
    var p=document.createElement('p');p.textContent=sp.desc||'';
@@ -4362,16 +4390,14 @@ function buildMapPlaces(){
    if(sp.entries&&sp.entries.length){var links=document.createElement('div');links.className='map-place-links';
      sp.entries.forEach(function(eid){var en=document.getElementById(eid);if(!en)return;
        var a=document.createElement('a');a.href='#'+eid;a.setAttribute('data-gotoentry',eid);
-       a.textContent='→ '+((en.querySelector('.date')||{}).textContent||eid)+' — '+((en.querySelector('h2')||{}).textContent||'');
+       a.textContent='\u2192 '+((en.querySelector('.date')||{}).textContent||eid)+' \u2014 '+((en.querySelector('h2')||{}).textContent||'');
        a.style.display='block';links.appendChild(a);});
      if(links.childNodes.length)d.appendChild(links);}
-   box.appendChild(d);
+   return d;
  });
- var nav=view.querySelector('.nav-wrap');
- if(nav)view.insertBefore(box,nav);else view.appendChild(box);
+ return _mapPlacesCache;
 }
 function inject(){
- buildMapPlaces();
  SEL.forEach(function(pair){
    document.querySelectorAll(pair[1]).forEach(function(el){
      el.classList.add('tts-readable');
@@ -4417,7 +4443,7 @@ function init(){
    }).observe(document.body,{childList:true,subtree:true});
  }
 }
-window.journalTTS={play:play,stop:stop,seekTo:seekTo,setRate:setRate,rates:RATES,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor,spokenLinkText:spokenLinkText};
+window.journalTTS={play:play,playSpot:playSpot,mapPlaces:mapPlaces,stop:stop,seekTo:seekTo,setRate:setRate,rates:RATES,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor,spokenLinkText:spokenLinkText};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
