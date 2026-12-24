@@ -2219,7 +2219,7 @@ function toggleMilestones() {
 <div class="container">
   <h1 id="journal-title">Journal Timeline</h1>
   <p class="subtitle">Journal</p>
-  <p class="subtitle" style="margin-top:-1rem;font-size:0.8rem;"><a href="https://github.com/DanielGoodwyn/journal" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://danielgoodwyn.com/journal" target="_blank" rel="noopener noreferrer">danielgoodwyn.com/journal</a></p>
+  <p class="subtitle" style="margin-top:-1rem;font-size:0.8rem;"><a href="https://github.com/DanielGoodwyn/journal" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://danielgoodwyn.com/journal" data-tts="Daniel Goodwyn dot com, journal" target="_blank" rel="noopener noreferrer">danielgoodwyn.com/journal</a></p>
   <nav class="journal-toggle" aria-label="Journal version"><span class="jt-track"><span class="jt-active" aria-current="page">Public</span><a href="https://danielgoodwyn.com/journal/private" target="_blank" rel="noopener noreferrer">Private</a></span></nav>
   <div id="timeline-view">
     <div id="timeline-toc" data-built="1" style="display:none;text-align:left; margin:0 auto 1.5rem; max-width:34rem;"><a href="#toc-target-0" data-milestone="0" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-top:0.55rem;">The Last Copy</a><a href="#toc-target-1" data-milestone="0" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-top:0.55rem;">Building the Bed</a><a href="#toc-target-2" data-milestone="0" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-top:0.55rem;">Frost Warning</a><a href="#toc-target-3" data-milestone="0" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-top:0.55rem;">The Heron Was Real</a><a href="#entry-0414-cafe" data-milestone="0" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-left:1.4rem;font-size:0.92em;opacity:0.85;">At the café</a><a href="#entry-0414-lake" data-milestone="0" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-left:1.4rem;font-size:0.92em;opacity:0.85;">At the lake</a><a href="#toc-target-6" data-milestone="1" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-top:0.55rem;">Planting Day</a><a href="#entry-0415-garden" data-milestone="1" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-left:1.4rem;font-size:0.92em;opacity:0.85;">At the garden</a><a href="#entry-0415-lake" data-milestone="1" style="display:block;padding:3px 0;color:var(--gold);text-decoration:none;margin-left:1.4rem;font-size:0.92em;opacity:0.85;">At the lake</a></div>
@@ -4216,6 +4216,35 @@ function titleFor(el){
  var t=clean(h?h.textContent:el.textContent);
  return t.length>90?t.slice(0,87)+'…':(t||'Entry');
 }
+
+function spokenWords(s){
+ var dict={danielgoodwyn:'Daniel Goodwyn',stophate:'Stop Hate',salvationarmy:'Salvation Army',tpusa:'Turning Point USA',sfgop:'San Francisco G O P',sfragop:'S F R A G O P',youtube:'YouTube',instagram:'Instagram',spotify:'Spotify',partiful:'Partiful',proudarmymom:'proud army mom',smashburger:'smash burger',ignite:'ignite',gospel:'gospel',endorsements:'endorsements'};
+ return s.split(/[-_]+/).map(function(w){
+   w=w.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([a-zA-Z])(\d)/g,'$1 $2').replace(/(\d)([a-zA-Z])/g,'$1 $2');
+   return w.split(' ').map(function(x){return dict[x.toLowerCase()]||x;}).join(' ');
+ }).join(' ');
+}
+function spokenLinkText(a){
+ var override=a.getAttribute('data-tts')||a.getAttribute('aria-label');
+ var visible=clean(a.textContent);
+ var raw=/^(https?:\/\/|www\.)/i.test(visible)||/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(visible);
+ if(override)return override;
+ if(!raw)return visible;
+ try{
+  var u=new URL(a.href),host=u.hostname.replace(/^www\./,'');
+  var labels=host.split('.'),tld=labels.pop();
+  var spoken=labels.map(spokenWords).join(' dot ')+' dot '+tld;
+  var segs=u.pathname.split('/').filter(Boolean).filter(function(seg){
+    seg=decodeURIComponent(seg);
+    if(/^\d{5,}$/.test(seg))return false;
+    if(seg.length>=10&&/[a-z]/.test(seg)&&/[A-Z0-9]/.test(seg)&&!/-/.test(seg))return false;
+    if(seg.length===1)return false;
+    return true;
+  }).map(function(seg){return spokenWords(decodeURIComponent(seg));});
+  if(segs.length)spoken+=', '+segs.join(', ');
+  return spoken;
+ }catch(e){return visible.replace(/^https?:\/\//i,'').replace(/^www\./i,'');}
+}
 function textFor(el){
  if(el.classList.contains('gallery-item')){
    var cap=el.querySelector('.gallery-caption');
@@ -4226,7 +4255,8 @@ function textFor(el){
  c.querySelectorAll('.tts-btn,script,style,.gallery-sources,.people-photos,.map-place-links,.react,.nav-wrap,.view-toggle').forEach(function(n){n.remove();});
  c.querySelectorAll('a').forEach(function(a){
    var t=clean(a.textContent);
-   if(/^→\s*(Timeline|Messages|Phone|Gallery|People|Map)\b/.test(t))a.remove();
+   if(/^→\s*(Timeline|Messages|Phone|Gallery|People|Map)\b/.test(t)){a.remove();return;}
+   a.textContent=spokenLinkText(a);
  });
  c.querySelectorAll('p,div').forEach(function(n){
    var links=n.querySelectorAll('a[data-personlink]');
@@ -4364,7 +4394,7 @@ function init(){
    }).observe(document.body,{childList:true,subtree:true});
  }
 }
-window.journalTTS={play:play,stop:stop,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor};
+window.journalTTS={play:play,stop:stop,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor,spokenLinkText:spokenLinkText};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
