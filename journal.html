@@ -4192,12 +4192,14 @@ body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(7rem + env(safe-
 #tts-player button{flex:0 0 auto;border:1px solid var(--gold);border-radius:999px;background:var(--bg);color:var(--gold-bright);padding:.45rem .7rem;cursor:pointer;font:inherit;font-size:.85rem}
 #tts-player button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold);font-weight:700}
 @media (max-width:560px){#tts-player{flex-wrap:wrap;top:calc(4.2rem + env(safe-area-inset-top,0px));width:calc(100vw - 1rem)}#tts-title{flex-basis:100%}}
+#tts-speed-wrap{flex:0 0 auto;display:flex;align-items:center;gap:.3rem;font-size:.82rem;color:var(--muted)}#tts-speed{border:1px solid var(--gold);border-radius:999px;background:var(--bg);color:var(--gold-bright);padding:.42rem .45rem;cursor:pointer;font:inherit;font-size:.85rem}#tts-speed:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tts-btn{transition:none}}
 </style>
 <div id="tts-player" role="region" aria-label="Read aloud player">
   <span id="tts-title" aria-live="polite"></span>
   <button id="tts-pause" type="button" aria-label="Pause reading">⏸ Pause</button>
   <button id="tts-continue" type="button" aria-pressed="false" aria-label="Continue to next entries automatically">Continue to next: Off</button>
+  <label id="tts-speed-wrap">Speed <select id="tts-speed" aria-label="Reading speed"><option value="0.75">.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
   <button id="tts-stop" type="button" aria-label="Stop reading">⏹ Stop</button>
   <span id="tts-seek-wrap"><input id="tts-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within this entry, approximate"><span id="tts-progress">~0%</span></span>
 </div>
@@ -4212,7 +4214,9 @@ var SEL=[
  ['people','#people-list .entry'],
  ['map','#map-view .map-place']
 ];
-var state={list:[],index:-1,chunks:[],chunk:0,playing:false,paused:false,continuous:false,gen:0,view:null,fullText:'',baseOffset:0,boundaryChar:0,seeking:false};
+var RATES=[0.75,1,1.25,1.5,2,3,4];
+function loadRate(){try{var r=parseFloat(window.localStorage&&localStorage.getItem('journal-tts-rate'));return RATES.indexOf(r)>=0?r:1;}catch(e){return 1;}}
+var state={list:[],index:-1,chunks:[],chunk:0,playing:false,paused:false,continuous:false,gen:0,view:null,fullText:'',baseOffset:0,boundaryChar:0,seeking:false,rate:loadRate()};
 function clean(s){return (s||'').replace(/\s+/g,' ').trim();}
 function titleFor(el){
  var h=el.querySelector('h2,h3,.call-line,.map-place h3,.gallery-caption,.bubble');
@@ -4291,7 +4295,9 @@ function listFor(view){var s=SEL.filter(function(x){return x[0]===view;})[0];ret
 function player(){return document.getElementById('tts-player');}
 function currentChar(){var n=state.baseOffset;for(var i=0;i<state.chunk&&i<state.chunks.length;i++)n+=state.chunks[i].length+1;return Math.min(n+state.boundaryChar,state.fullText.length);}
 function updateProgress(){var seek=document.getElementById('tts-seek'),lab=document.getElementById('tts-progress');if(!seek||!lab)return;var total=state.fullText.length||1;var pct=Math.round(100*currentChar()/total);if(!state.seeking)seek.value=Math.round(1000*currentChar()/total);lab.textContent='~'+pct+'%';seek.setAttribute('aria-valuetext','Approximately '+pct+' percent through this entry');}
-function seekTo(prop){if(!state.playing||!state.fullText)return;var pos=Math.floor(Math.max(0,Math.min(1,prop))*state.fullText.length);if(pos>0&&pos<state.fullText.length){var sp=state.fullText.indexOf(' ',pos);if(sp>0&&sp-pos<30)pos=sp+1;}state.baseOffset=pos;state.chunks=chunksFor(state.fullText.slice(pos));state.chunk=0;state.boundaryChar=0;state.gen++;var gen=state.gen;if(window.speechSynthesis)speechSynthesis.cancel();updatePlayer();setTimeout(function(){speakChunk(gen);if(state.paused&&window.speechSynthesis)speechSynthesis.pause();},30);}
+function restartAt(pos){pos=Math.max(0,Math.min(pos,state.fullText.length));state.baseOffset=pos;state.chunks=chunksFor(state.fullText.slice(pos));state.chunk=0;state.boundaryChar=0;state.gen++;var gen=state.gen;if(window.speechSynthesis)speechSynthesis.cancel();updatePlayer();setTimeout(function(){speakChunk(gen);if(state.paused&&window.speechSynthesis)speechSynthesis.pause();},30);}
+function seekTo(prop){if(!state.playing||!state.fullText)return;var pos=Math.floor(Math.max(0,Math.min(1,prop))*state.fullText.length);if(pos>0&&pos<state.fullText.length){var sp=state.fullText.indexOf(' ',pos);if(sp>0&&sp-pos<30)pos=sp+1;}restartAt(pos);}
+function setRate(r){r=parseFloat(r);if(RATES.indexOf(r)<0)return;var changed=r!==state.rate;state.rate=r;try{if(window.localStorage)localStorage.setItem('journal-tts-rate',String(r));}catch(e){}updatePlayer();if(!changed||!state.playing||!state.fullText)return;var pos=currentChar();if(pos>0&&pos<state.fullText.length&&state.fullText.charAt(pos)!==' '){var sp=state.fullText.lastIndexOf(' ',pos-1);if(sp>=0&&pos-sp<40)pos=sp+1;}restartAt(pos);}
 function updatePlayer(){
  var p=player();if(!p)return;p.classList.toggle('tts-on',state.playing);
  var pause=document.getElementById('tts-pause');
@@ -4300,6 +4306,7 @@ function updatePlayer(){
  var cont=document.getElementById('tts-continue');
  cont.setAttribute('aria-pressed',state.continuous?'true':'false');
  cont.textContent='Continue to next: '+(state.continuous?'On':'Off');
+ var spd=document.getElementById('tts-speed');if(spd&&parseFloat(spd.value)!==state.rate)spd.value=String(state.rate);
  var el=state.list[state.index];
  document.getElementById('tts-title').textContent=el?('Reading: '+titleFor(el)):'';
  document.querySelectorAll('.tts-current').forEach(function(n){if(n!==el)n.classList.remove('tts-current');});
@@ -4315,7 +4322,7 @@ function stop(){
 function speakChunk(gen){
  if(gen!==state.gen||!state.playing)return;
  if(state.chunk>=state.chunks.length){advance(gen);return;}
- state.boundaryChar=0;updateProgress();var u=new SpeechSynthesisUtterance(state.chunks[state.chunk]);u.onboundary=function(e){if(gen!==state.gen)return;if(typeof e.charIndex==='number'){state.boundaryChar=e.charIndex;updateProgress();}};
+ state.boundaryChar=0;updateProgress();var u=new SpeechSynthesisUtterance(state.chunks[state.chunk]);u.rate=state.rate;u.onboundary=function(e){if(gen!==state.gen)return;if(typeof e.charIndex==='number'){state.boundaryChar=e.charIndex;updateProgress();}};
  u.onend=function(){if(gen!==state.gen)return;state.chunk++;speakChunk(gen);};
  u.onerror=function(e){if(gen!==state.gen)return;if(e&&e.error==='canceled')return;state.chunk++;speakChunk(gen);};
  speechSynthesis.speak(u);
@@ -4393,6 +4400,7 @@ function init(){
  });
  document.getElementById('tts-continue').addEventListener('click',function(){state.continuous=!state.continuous;updatePlayer();});
  document.getElementById('tts-stop').addEventListener('click',stop);
+ var spdEl=document.getElementById('tts-speed');if(spdEl){spdEl.value=String(state.rate);spdEl.addEventListener('change',function(){setRate(spdEl.value);});}
  var seekEl=document.getElementById('tts-seek');
  if(seekEl){seekEl.addEventListener('input',function(){state.seeking=true;var lab=document.getElementById('tts-progress');if(lab)lab.textContent='~'+Math.round(seekEl.value/10)+'%';});
  seekEl.addEventListener('change',function(){state.seeking=false;seekTo(seekEl.value/1000);});}
@@ -4409,7 +4417,7 @@ function init(){
    }).observe(document.body,{childList:true,subtree:true});
  }
 }
-window.journalTTS={play:play,stop:stop,seekTo:seekTo,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor,spokenLinkText:spokenLinkText};
+window.journalTTS={play:play,stop:stop,seekTo:seekTo,setRate:setRate,rates:RATES,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor,spokenLinkText:spokenLinkText};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
