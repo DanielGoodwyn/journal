@@ -4227,7 +4227,7 @@ body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(7rem + env(safe-
   <button id="tts-continue" type="button" aria-pressed="false" aria-label="Continue to next entries automatically">Continue to next: Off</button>
   <label id="tts-speed-wrap">Speed <select id="tts-speed" aria-label="Reading speed"><option value="0.75">.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
   <button id="tts-stop" type="button" aria-label="Stop reading">⏹ Stop</button>
-  <span id="tts-diag" aria-hidden="true">tts-v3</span><span id="tts-seek-wrap"><input id="tts-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within this entry, approximate"><span id="tts-progress">~0%</span></span>
+  <span id="tts-diag" aria-hidden="true">tts-v4</span><span id="tts-seek-wrap"><input id="tts-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within this entry, approximate"><span id="tts-progress">~0%</span></span>
 </div>
 <script id="journal-tts-script">
 (function(){
@@ -4346,7 +4346,7 @@ function stop(){
  document.querySelectorAll('.tts-current').forEach(function(n){n.classList.remove('tts-current');});
  updatePlayer();
 }
-var TTS_BUILD='tts-v3-2026-12-24';
+var TTS_BUILD='tts-v4-2026-12-24';
 var ttsKeepEl=null,ttsKeepOn=false;
 function ttsKeepalive(on){
  try{
@@ -4381,9 +4381,11 @@ function ttsMediaSession(){
 function ttsDiag(){
  var el=document.getElementById('tts-diag');if(!el)return;
  var s=window.speechSynthesis;
- el.textContent=TTS_BUILD+' spk='+(s&&s.speaking?1:0)+' pau='+(s&&s.paused?1:0)+' pen='+(s&&s.pending?1:0)+' usr='+(state.paused?1:0)+' keep='+(ttsKeepOn?'on':'off')+' ms='+(('mediaSession' in navigator)?'on':'off');
+ el.textContent=TTS_BUILD+' spk='+(s&&s.speaking?1:0)+' pau='+(s&&s.paused?1:0)+' pen='+(s&&s.pending?1:0)+' usr='+(state.paused?1:0)+' keep='+(ttsKeepOn?'on':'off')+' ms='+(('mediaSession' in navigator)?'on':'off')+' age='+(ttsLastProgress?((Date.now()-ttsLastProgress)/1000).toFixed(1):'-');
 }
 var ttsStallSince=0,ttsPausedSince=0,ttsLastRestart=0,ttsRestarts=0;
+var ttsLastProgress=0,ttsBoundarySeen=false;
+function ttsProgress(){ttsLastProgress=Date.now();}
 function ttsAutoResume(){if(state.playing&&!state.paused&&window.speechSynthesis&&speechSynthesis.paused){try{speechSynthesis.resume();}catch(e){}}}
 function ttsRestartStalled(){
  var now=Date.now();if(now-ttsLastRestart<1500)return;
@@ -4395,7 +4397,7 @@ function ttsRestartStalled(){
 }
 function ttsStallWatchdog(){
  ttsDiag();
- if(!state.playing||state.paused||!window.speechSynthesis){ttsStallSince=0;ttsPausedSince=0;return;}
+ if(!state.playing||state.paused||!window.speechSynthesis){ttsStallSince=0;ttsPausedSince=0;ttsProgress();return;}
  var now=Date.now();
  if(speechSynthesis.paused){
    ttsAutoResume();
@@ -4404,18 +4406,23 @@ function ttsStallWatchdog(){
    return;
  }
  ttsPausedSince=0;
- if(speechSynthesis.speaking){ttsStallSince=0;return;}
+ if(speechSynthesis.speaking){
+   ttsStallSince=0;
+   // Silent stall (iOS volume): speaking=1 but audio dead, boundaries stop.
+   if(ttsBoundarySeen&&ttsLastProgress&&now-ttsLastProgress>2500)ttsRestartStalled();
+   return;
+ }
  if(!ttsStallSince){ttsStallSince=now;return;}
  if(now-ttsStallSince>(speechSynthesis.pending?2000:600))ttsRestartStalled();
 }
 function speakChunk(gen){
  if(gen!==state.gen||!state.playing)return;
  if(state.chunk>=state.chunks.length){advance(gen);return;}
- state.boundaryChar=0;updateProgress();var u=new SpeechSynthesisUtterance(state.chunks[state.chunk]);u.rate=state.rate;u.onboundary=function(e){if(gen!==state.gen)return;ttsRestarts=0;if(typeof e.charIndex==='number'){state.boundaryChar=e.charIndex;updateProgress();}};
+ state.boundaryChar=0;updateProgress();var u=new SpeechSynthesisUtterance(state.chunks[state.chunk]);u.rate=state.rate;u.onboundary=function(e){if(gen!==state.gen)return;ttsRestarts=0;ttsBoundarySeen=true;ttsProgress();if(typeof e.charIndex==='number'){state.boundaryChar=e.charIndex;updateProgress();}};
  u.onpause=function(){if(gen!==state.gen)return;setTimeout(ttsAutoResume,60);setTimeout(ttsAutoResume,300);};
- u.onend=function(){if(gen!==state.gen)return;ttsRestarts=0;state.chunk++;speakChunk(gen);};
+ u.onend=function(){if(gen!==state.gen)return;ttsRestarts=0;ttsProgress();state.chunk++;speakChunk(gen);};
  u.onerror=function(e){if(gen!==state.gen)return;if(e&&e.error==='canceled')return;state.chunk++;speakChunk(gen);};
- speechSynthesis.speak(u);ttsDiag();
+ ttsProgress();speechSynthesis.speak(u);ttsDiag();
 }
 function startAt(index,scroll){
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){alert('Text-to-speech is not available in this browser.');return;}
