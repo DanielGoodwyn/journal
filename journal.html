@@ -4218,6 +4218,7 @@ body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(7rem + env(safe-
 #tts-player button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold);font-weight:700}
 @media (max-width:560px){#tts-player{flex-wrap:wrap;top:calc(4.2rem + env(safe-area-inset-top,0px));width:calc(100vw - 1rem)}#tts-title{flex-basis:100%}}
 #tts-speed-wrap{flex:0 0 auto;display:flex;align-items:center;gap:.3rem;font-size:.82rem;color:var(--muted)}#tts-speed{border:1px solid var(--gold);border-radius:999px;background:var(--bg);color:var(--gold-bright);padding:.42rem .45rem;cursor:pointer;font:inherit;font-size:.85rem}#tts-speed:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
+#tts-diag{flex:1 1 100%;font-size:.68rem;color:var(--muted);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.tts-btn{transition:none}}
 </style>
 <div id="tts-player" role="region" aria-label="Read aloud player">
@@ -4226,7 +4227,7 @@ body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(7rem + env(safe-
   <button id="tts-continue" type="button" aria-pressed="false" aria-label="Continue to next entries automatically">Continue to next: Off</button>
   <label id="tts-speed-wrap">Speed <select id="tts-speed" aria-label="Reading speed"><option value="0.75">.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
   <button id="tts-stop" type="button" aria-label="Stop reading">⏹ Stop</button>
-  <span id="tts-seek-wrap"><input id="tts-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within this entry, approximate"><span id="tts-progress">~0%</span></span>
+  <span id="tts-diag" aria-hidden="true">tts-v3</span><span id="tts-seek-wrap"><input id="tts-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek within this entry, approximate"><span id="tts-progress">~0%</span></span>
 </div>
 <script id="journal-tts-script">
 (function(){
@@ -4340,10 +4341,47 @@ function updatePlayer(){
  updateProgress();
 }
 function stop(){
- state.gen++;state.playing=false;state.paused=false;state.index=-1;state.chunks=[];state.chunk=0;state.baseOffset=0;state.boundaryChar=0;
+ state.gen++;state.playing=false;state.paused=false;state.index=-1;state.chunks=[];state.chunk=0;state.baseOffset=0;state.boundaryChar=0;ttsKeepalive(false);ttsMediaSession();
  if(window.speechSynthesis)speechSynthesis.cancel();
  document.querySelectorAll('.tts-current').forEach(function(n){n.classList.remove('tts-current');});
  updatePlayer();
+}
+var TTS_BUILD='tts-v3-2026-12-24';
+var ttsKeepEl=null,ttsKeepOn=false;
+function ttsKeepalive(on){
+ try{
+  if(on&&!ttsKeepEl){
+   // 1s silent WAV loop, volume near zero: holds iOS media session.
+   ttsKeepEl=new Audio('data:audio/wav;base64,UklGRvQHAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YdAHAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
+   ttsKeepEl.loop=true;ttsKeepEl.volume=0.01;ttsKeepEl.setAttribute('playsinline','');
+  }
+  if(!ttsKeepEl)return;
+  if(on){var p=ttsKeepEl.play();if(p&&p.catch)p.catch(function(){});ttsKeepOn=true;}
+  else{ttsKeepEl.pause();ttsKeepOn=false;}
+ }catch(e){}
+}
+function ttsMediaSession(){
+ try{
+  if(!('mediaSession' in navigator))return;
+  navigator.mediaSession.metadata=new MediaMetadata({title:'Journal read-aloud',artist:'Journal'});
+  navigator.mediaSession.playbackState=state.playing?(state.paused?'paused':'playing'):'none';
+  navigator.mediaSession.setActionHandler('play',function(){
+   if(!state.playing)return;
+   state.paused=false;ttsKeepalive(true);ttsAutoResume();
+   if(window.speechSynthesis&&!speechSynthesis.speaking&&!speechSynthesis.pending)ttsRestartStalled();
+   updatePlayer();
+  });
+  navigator.mediaSession.setActionHandler('pause',function(){
+   if(!state.playing)return;
+   state.paused=true;if(window.speechSynthesis)speechSynthesis.pause();ttsKeepalive(false);updatePlayer();
+  });
+  navigator.mediaSession.setActionHandler('stop',function(){stop();});
+ }catch(e){}
+}
+function ttsDiag(){
+ var el=document.getElementById('tts-diag');if(!el)return;
+ var s=window.speechSynthesis;
+ el.textContent=TTS_BUILD+' spk='+(s&&s.speaking?1:0)+' pau='+(s&&s.paused?1:0)+' pen='+(s&&s.pending?1:0)+' usr='+(state.paused?1:0)+' keep='+(ttsKeepOn?'on':'off')+' ms='+(('mediaSession' in navigator)?'on':'off');
 }
 var ttsStallSince=0,ttsPausedSince=0,ttsLastRestart=0,ttsRestarts=0;
 function ttsAutoResume(){if(state.playing&&!state.paused&&window.speechSynthesis&&speechSynthesis.paused){try{speechSynthesis.resume();}catch(e){}}}
@@ -4356,6 +4394,7 @@ function ttsRestartStalled(){
  restartAt(pos);
 }
 function ttsStallWatchdog(){
+ ttsDiag();
  if(!state.playing||state.paused||!window.speechSynthesis){ttsStallSince=0;ttsPausedSince=0;return;}
  var now=Date.now();
  if(speechSynthesis.paused){
@@ -4376,14 +4415,14 @@ function speakChunk(gen){
  u.onpause=function(){if(gen!==state.gen)return;setTimeout(ttsAutoResume,60);setTimeout(ttsAutoResume,300);};
  u.onend=function(){if(gen!==state.gen)return;ttsRestarts=0;state.chunk++;speakChunk(gen);};
  u.onerror=function(e){if(gen!==state.gen)return;if(e&&e.error==='canceled')return;state.chunk++;speakChunk(gen);};
- speechSynthesis.speak(u);
+ speechSynthesis.speak(u);ttsDiag();
 }
 function startAt(index,scroll){
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){alert('Text-to-speech is not available in this browser.');return;}
  var el=state.list[index];if(!el){stop();return;}
  state.gen++;var gen=state.gen;state.index=index;state.playing=true;state.paused=false;
  state.fullText=textFor(el);state.baseOffset=0;state.boundaryChar=0;state.chunks=chunksFor(state.fullText);state.chunk=0;
- speechSynthesis.cancel();updatePlayer();
+ speechSynthesis.cancel();ttsKeepalive(true);ttsMediaSession();updatePlayer();ttsDiag();
  if(scroll&&el.dataset&&el.dataset.spotId&&window.journalGoToMap){window.journalGoToMap(el.dataset.spotId);}
  else if(scroll){if(window.journalScrollToEl)journalScrollToEl(el);else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
  setTimeout(function(){speakChunk(gen);},30);
@@ -4453,7 +4492,7 @@ function init(){
  setInterval(ttsStallWatchdog,250);
  document.getElementById('tts-pause').addEventListener('click',function(){
    if(!state.playing||!window.speechSynthesis)return;
-   if(state.paused){state.paused=false;speechSynthesis.resume();}else{state.paused=true;speechSynthesis.pause();}
+   if(state.paused){state.paused=false;ttsKeepalive(true);speechSynthesis.resume();}else{state.paused=true;speechSynthesis.pause();ttsKeepalive(false);}ttsMediaSession();ttsDiag();
    updatePlayer();
  });
  document.getElementById('tts-continue').addEventListener('click',function(){state.continuous=!state.continuous;updatePlayer();});
@@ -4475,7 +4514,7 @@ function init(){
    }).observe(document.body,{childList:true,subtree:true});
  }
 }
-window.journalTTS={play:play,playSpot:playSpot,mapPlaces:mapPlaces,stop:stop,seekTo:seekTo,setRate:setRate,rates:RATES,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor,spokenLinkText:spokenLinkText};
+window.journalTTS={play:play,playSpot:playSpot,mapPlaces:mapPlaces,stop:stop,seekTo:seekTo,setRate:setRate,rates:RATES,inject:inject,state:state,textFor:textFor,chunksFor:chunksFor,spokenLinkText:spokenLinkText,build:TTS_BUILD,diag:ttsDiag,keepalive:ttsKeepalive,keepOn:function(){return ttsKeepOn;},mediaSession:ttsMediaSession};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
