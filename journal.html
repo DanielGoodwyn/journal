@@ -4345,10 +4345,12 @@ function stop(){
  document.querySelectorAll('.tts-current').forEach(function(n){n.classList.remove('tts-current');});
  updatePlayer();
 }
+function ttsAutoResume(){if(state.playing&&!state.paused&&window.speechSynthesis&&speechSynthesis.paused){try{speechSynthesis.resume();}catch(e){}}}
 function speakChunk(gen){
  if(gen!==state.gen||!state.playing)return;
  if(state.chunk>=state.chunks.length){advance(gen);return;}
  state.boundaryChar=0;updateProgress();var u=new SpeechSynthesisUtterance(state.chunks[state.chunk]);u.rate=state.rate;u.onboundary=function(e){if(gen!==state.gen)return;if(typeof e.charIndex==='number'){state.boundaryChar=e.charIndex;updateProgress();}};
+ u.onpause=function(){if(gen!==state.gen)return;setTimeout(ttsAutoResume,60);setTimeout(ttsAutoResume,300);};
  u.onend=function(){if(gen!==state.gen)return;state.chunk++;speakChunk(gen);};
  u.onerror=function(e){if(gen!==state.gen)return;if(e&&e.error==='canceled')return;state.chunk++;speakChunk(gen);};
  speechSynthesis.speak(u);
@@ -4425,9 +4427,10 @@ var timer=null;
 function schedule(){clearTimeout(timer);timer=setTimeout(inject,60);}
 function init(){
  inject();
+ setInterval(ttsAutoResume,250);
  document.getElementById('tts-pause').addEventListener('click',function(){
    if(!state.playing||!window.speechSynthesis)return;
-   if(state.paused){speechSynthesis.resume();state.paused=false;}else{speechSynthesis.pause();state.paused=true;}
+   if(state.paused){state.paused=false;speechSynthesis.resume();}else{state.paused=true;speechSynthesis.pause();}
    updatePlayer();
  });
  document.getElementById('tts-continue').addEventListener('click',function(){state.continuous=!state.continuous;updatePlayer();});
