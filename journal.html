@@ -4206,8 +4206,22 @@ PEOPLE.forEach(function(p){
 .map-place .map-place-links{margin-top:.6rem}
 .map-place .tts-btn{opacity:1;pointer-events:auto}
 .leaflet-popup-content .map-place{font:inherit}
-.leaflet-popup-content-wrapper{background:var(--surface);color:var(--text)}
-.leaflet-popup-tip{background:var(--surface)}
+/* map-popup-dark-fix v1: Leaflet defaults (#333 text on white) clash with themed surface */
+.leaflet-popup-content-wrapper{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.leaflet-popup-tip{background:var(--surface);border:1px solid var(--line)}
+.leaflet-popup-content{color:var(--text)}
+.leaflet-popup-content .map-place,.leaflet-popup-content p{color:var(--text-soft)}
+.leaflet-popup-content h3,.leaflet-popup-content b,.leaflet-popup-content strong{color:var(--heading)}
+.leaflet-popup-content .map-place-date,.leaflet-popup-content .pop-date{color:var(--gold-bright)}
+.leaflet-popup-content a{color:var(--gold-bright)!important;text-decoration:underline;text-underline-offset:2px}
+.leaflet-popup-content a:hover,.leaflet-popup-content a:focus{color:var(--heading)!important}
+.leaflet-container a.leaflet-popup-close-button{color:var(--text-soft)}
+.leaflet-container a.leaflet-popup-close-button:hover,.leaflet-container a.leaflet-popup-close-button:focus{color:var(--heading)}
+.leaflet-tooltip{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.leaflet-tooltip-top:before{border-top-color:var(--surface)}
+.leaflet-tooltip-bottom:before{border-bottom-color:var(--surface)}
+.leaflet-tooltip-left:before{border-left-color:var(--surface)}
+.leaflet-tooltip-right:before{border-right-color:var(--surface)}
 #tts-player{position:fixed;left:50%;transform:translateX(-50%);top:calc(4.2rem + env(safe-area-inset-top,0px));z-index:3000;display:none;align-items:center;gap:.45rem;width:min(680px,calc(100vw - 1rem));box-sizing:border-box;padding:.55rem .65rem;border:1px solid var(--gold);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(7rem + env(safe-area-inset-top,0px))}
 @media (max-width:560px){body:has(#tts-player.tts-on) .container{scroll-padding-top:calc(9.5rem + env(safe-area-inset-top,0px))}}
