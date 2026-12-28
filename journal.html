@@ -1677,6 +1677,23 @@ svg.leaflet-image-layer.leaflet-interactive path {
     box-shadow: 0 2px 10px rgba(0,0,0,0.45);
   }
   #gallery-controls button.active { background: var(--gold); color: var(--on-gold); }
+  #gallery-controls button#gallery-videos-toggle {
+    width: auto; border-radius: 999px; padding: 0 0.75rem;
+    font-family: Georgia, 'Times New Roman', serif; font-size: 0.9rem;
+  }
+  #gallery-items.videos-only .gallery-item:not(.is-video) { display: none; }
+  .gallery-item.is-video { position: relative; }
+  .gallery-video-badge {
+    position: absolute; top: 0.6rem; left: 0.6rem; z-index: 2;
+    background: rgba(0,0,0,0.72); color: #fff; border: 1px solid rgba(255,255,255,0.65);
+    border-radius: 999px; padding: 0.22rem 0.6rem; font-size: 0.82rem; line-height: 1.2;
+    pointer-events: none;
+  }
+  #gallery-items.thumbs .gallery-video-badge { top: 0.35rem; left: 0.35rem; font-size: 0.72rem; padding: 0.14rem 0.45rem; }
+  #gallery-videos-empty {
+    display: none; text-align: center; color: var(--muted); font-style: italic;
+    padding: 2rem 1rem;
+  }
   
   #gallery-controls .cols-control { display: none; }
   #gallery-controls.thumbs-on .cols-control { display: block; }
@@ -1861,7 +1878,7 @@ function goPersonLink(tab,id){
   var el=document.getElementById(id);
   if(tab==='timeline'&&el&&typeof window.clearTimelineFilters==='function')window.clearTimelineFilters(el);
   if(tab==='messages'&&el&&typeof window.clearMessageFilters==='function')window.clearMessageFilters(el);
-  if(tab==='gallery'&&typeof window.exitGalleryThumbs==='function')window.exitGalleryThumbs();
+  if(tab==='gallery'){if(typeof window.exitGalleryThumbs==='function')window.exitGalleryThumbs();if(typeof window.clearGalleryVideosFilter==='function')window.clearGalleryVideosFilter(el);}
   basicTab(tab);
   setTimeout(function(){journalScrollToEl(document.getElementById(id));},60);
   return false;
@@ -2590,6 +2607,7 @@ function toggleMilestones() {
   <button id="gallery-cols-minus" class="cols-control" type="button" aria-label="Fewer columns" title="Fewer columns">−</button>
   <span id="gallery-cols-count" class="cols-control">2</span>
   <button id="gallery-cols-plus" class="cols-control" type="button" aria-label="More columns" title="More columns">+</button>
+  <button id="gallery-videos-toggle" type="button" aria-pressed="false" aria-label="Show videos only" title="Videos only">▶ Videos</button>
   <button id="gallery-thumbs-toggle" type="button" aria-label="Toggle thumbnail view" title="Thumbnail view">▦</button>
 </div>
 <script>
@@ -2653,6 +2671,15 @@ function toggleMilestones() {
   var items = [];
   var bySrc = {};
   var seenOrder = 0;
+  function isVideoImg(img) {
+    if (!img) return false;
+    if ((img.getAttribute('data-media-type') || '').toLowerCase() === 'video') return true;
+    if (img.getAttribute('data-video-url')) return true;
+    var url = img.getAttribute('data-source-url') || '';
+    if (url.indexOf('drive.google.com') !== -1) return true;
+    var text = ((img.getAttribute('data-caption') || '') + ' ' + (img.getAttribute('alt') || '')).toLowerCase();
+    return /video thumbnail|thumbnail (from|of) (the )?(\d+[- ]minute|\d+:\d+|surveillance|video)|frame from (the )?video|video (she|he|they) sent|surveillance (video|footage)/.test(text);
+  }
   function addSource(img, source) {
     var src = img.getAttribute('src');
     if (!src) return;
@@ -2662,14 +2689,16 @@ function toggleMilestones() {
         src: src,
         alt: img.getAttribute('alt') || '',
         caption: img.getAttribute('data-caption') || img.getAttribute('alt') || '',
-        sourceUrl: img.getAttribute('data-source-url') || '',
+        sourceUrl: img.getAttribute('data-video-url') || img.getAttribute('data-source-url') || '',
+        isVideo: isVideoImg(img),
         sources: [],
         order: seenOrder++
       };
       items.push(item);
     }
     if (!item.caption) item.caption = img.getAttribute('data-caption') || '';
-    if (!item.sourceUrl) item.sourceUrl = img.getAttribute('data-source-url') || '';
+    if (!item.sourceUrl) item.sourceUrl = img.getAttribute('data-video-url') || img.getAttribute('data-source-url') || '';
+    if (isVideoImg(img)) item.isVideo = true;
     item.sources.push(source);
   }
 
@@ -2798,10 +2827,12 @@ function toggleMilestones() {
       header.textContent = item.dateText;
       header.id = 'gallery-date-' + item.dateValue;
       container.appendChild(header);
-      navDates.push({ label: shortLabel(item.dateText), target: header });
+      navDates.push({ label: shortLabel(item.dateText), target: header, hasVideo: false });
     }
+    if (item.isVideo && navDates.length) navDates[navDates.length - 1].hasVideo = true;
     var div = document.createElement('div');
-    div.className = 'gallery-item';
+    div.className = 'gallery-item' + (item.isVideo ? ' is-video' : '');
+    if (item.isVideo) div.setAttribute('data-media-type', 'video');
     item.el = div;
     var img = document.createElement('img');
     img.src = item.src;
@@ -2820,6 +2851,12 @@ function toggleMilestones() {
       div.appendChild(wrap);
     } else {
       div.appendChild(img);
+    }
+    if (item.isVideo) {
+      var badge = document.createElement('span');
+      badge.className = 'gallery-video-badge';
+      badge.textContent = '▶ Video';
+      div.appendChild(badge);
     }
     if (item.caption) {
       var cap = document.createElement('div');
@@ -2935,10 +2972,49 @@ function toggleMilestones() {
           journalScrollToEl(d.target);
         }, 60);
       });
+      d.link = a;
       nav.appendChild(a);
       if (i < arr.length - 1) nav.appendChild(document.createTextNode(' '));
     });
   }
+
+  // ---- Videos filter ----
+  var videosBtn = document.getElementById('gallery-videos-toggle');
+  var videosEmpty = document.createElement('div');
+  videosEmpty.id = 'gallery-videos-empty';
+  videosEmpty.textContent = 'No videos yet.';
+  container.parentNode.insertBefore(videosEmpty, container.nextSibling);
+  function applyGalleryVideosFilter() {
+    var on = container.classList.contains('videos-only');
+    if (videosBtn) {
+      videosBtn.classList.toggle('active', on);
+      videosBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      videosBtn.textContent = on ? '▶ Videos ✓' : '▶ Videos';
+    }
+    // Hide date headers and date-nav pills with no visible video under them.
+    navDates.forEach(function(d) {
+      var show = !on || d.hasVideo;
+      if (d.target) d.target.style.display = show ? '' : 'none';
+      if (d.link) d.link.style.display = show ? '' : 'none';
+    });
+    var anyVideo = items.some(function(item) { return item.isVideo; });
+    videosEmpty.style.display = (on && !anyVideo) ? 'block' : 'none';
+  }
+  window.setGalleryVideosOnly = function(on) {
+    container.classList.toggle('videos-only', !!on);
+    applyGalleryVideosFilter();
+  };
+  window.clearGalleryVideosFilter = function(el) {
+    if (!container.classList.contains('videos-only')) return;
+    if (el && el.classList && el.classList.contains('is-video')) return;
+    window.setGalleryVideosOnly(false);
+  };
+  if (videosBtn) {
+    videosBtn.addEventListener('click', function() {
+      window.setGalleryVideosOnly(!container.classList.contains('videos-only'));
+    });
+  }
+  applyGalleryVideosFilter();
 
   // ---- Thumbnail view + column count ----
   var thumbsBtn = document.getElementById('gallery-thumbs-toggle');
@@ -2979,6 +3055,7 @@ function toggleMilestones() {
   window.goToGalleryPicture = function(src) {
     var item = bySrc[src];
     if (!item || !item.el) return;
+    if (typeof window.clearGalleryVideosFilter === 'function') window.clearGalleryVideosFilter(item.el);
     setThumbs(false);
     basicTab('gallery');
     setTimeout(function() {
@@ -3477,8 +3554,9 @@ function toggleMilestones() {
     if (item.tab === 'timeline' && typeof window.clearTimelineFilters === 'function') {
       window.clearTimelineFilters(item.el);
     }
-    if (item.tab === 'gallery' && typeof window.exitGalleryThumbs === 'function') {
-      window.exitGalleryThumbs();
+    if (item.tab === 'gallery') {
+      if (typeof window.exitGalleryThumbs === 'function') window.exitGalleryThumbs();
+      if (typeof window.clearGalleryVideosFilter === 'function') window.clearGalleryVideosFilter(item.el);
     }
     if (item.tab === 'messages' && typeof window.clearMessageFilters === 'function') {
       window.clearMessageFilters(item.el);
