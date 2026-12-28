@@ -2812,8 +2812,10 @@ function toggleMilestones() {
       wrap.href = item.sourceUrl;
       wrap.target = '_blank';
       wrap.rel = 'noopener noreferrer';
-      wrap.title = item.sourceUrl.indexOf('instagram.com') !== -1
-        ? 'Instagram post' : 'Original tweet';
+      wrap.title = item.sourceUrl.indexOf('drive.google.com') !== -1
+        ? 'Watch video on Google Drive'
+        : (item.sourceUrl.indexOf('instagram.com') !== -1
+        ? 'Instagram post' : 'Original tweet');
       wrap.appendChild(img);
       div.appendChild(wrap);
     } else {
@@ -2849,8 +2851,10 @@ function toggleMilestones() {
       tweet.href = item.sourceUrl;
       tweet.target = '_blank';
       tweet.rel = 'noopener noreferrer';
-      tweet.textContent = item.sourceUrl.indexOf('instagram.com') !== -1
-        ? '→ Instagram post' : '→ Original tweet';
+      tweet.textContent = item.sourceUrl.indexOf('drive.google.com') !== -1
+        ? '→ Watch video on Google Drive'
+        : (item.sourceUrl.indexOf('instagram.com') !== -1
+        ? '→ Instagram post' : '→ Original tweet');
       sources.appendChild(tweet);
     }
     div.appendChild(sources);
